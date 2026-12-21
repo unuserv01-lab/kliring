@@ -1,0 +1,117 @@
+{
+  "schema": "kliring-fixture-v1",
+  "network": "offline arithmetic only",
+  "unit": "DEMO",
+  "members": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "cap_by_member": [
+    "90",
+    "70",
+    "60",
+    "70",
+    "60",
+    "30",
+    "20",
+    "50"
+  ],
+  "edges": [
+    {
+      "id": 0,
+      "from": 0,
+      "to": 4,
+      "amount": "40"
+    },
+    {
+      "id": 1,
+      "from": 4,
+      "to": 3,
+      "amount": "40"
+    },
+    {
+      "id": 2,
+      "from": 3,
+      "to": 2,
+      "amount": "40"
+    },
+    {
+      "id": 3,
+      "from": 2,
+      "to": 1,
+      "amount": "40"
+    },
+    {
+      "id": 4,
+      "from": 1,
+      "to": 0,
+      "amount": "40"
+    },
+    {
+      "id": 5,
+      "from": 0,
+      "to": 5,
+      "amount": "30"
+    },
+    {
+      "id": 6,
+      "from": 5,
+      "to": 3,
+      "amount": "45"
+    },
+    {
+      "id": 7,
+      "from": 3,
+      "to": 1,
+      "amount": "40"
+    },
+    {
+      "id": 8,
+      "from": 1,
+      "to": 7,
+      "amount": "40"
+    },
+    {
+      "id": 9,
+      "from": 7,
+      "to": 0,
+      "amount": "35"
+    },
+    {
+      "id": 10,
+      "from": 0,
+      "to": 2,
+      "amount": "20"
+    },
+    {
+      "id": 11,
+      "from": 2,
+      "to": 7,
+      "amount": "20"
+    },
+    {
+      "id": 12,
+      "from": 7,
+      "to": 4,
+      "amount": "20"
+    },
+    {
+      "id": 13,
+      "from": 4,
+      "to": 6,
+      "amount": "20"
+    },
+    {
+      "id": 14,
+      "from": 6,
+      "to": 0,
+      "amount": "30"
+    }
+  ]
+}
