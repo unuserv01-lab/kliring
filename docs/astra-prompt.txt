@@ -1,0 +1,40 @@
+Astra, tulis SEMUA kode KLIRING sekarang. Ini proyek Stellar Hacks Full Orbit, deadline submit target 28 Des 2026 malam WIB. Muse hanya akan cek dan perbaiki kecil hasilmu, jadi kode harus lengkap dan bisa diunduh.
+
+KONSEP
+KLIRING: rival solvers for cashless cycle clearing on Soroban. Delapan usaha menyetujui satu buku kewajiban. Dua solver rival mengusulkan cara berbeda menguranginya. Kontrak Soroban memeriksa ulang tiap rencana dan menerapkan bid sah terbaik dalam satu transaksi. Fixture sintetis: bruto 500 -> 50, delapan posisi neto tetap persis, tidak ada pokok berpindah. Tagline: Don't trust the solver. Verify the reduction.
+
+GERBANG BUKTI PERTAMA (22 Des 23:59 WIB, dari Sonnet)
+1. Rules + toolchain smoke: Stellar CLI 30.1.0, deploy hello ke testnet via Friendbot.
+2. Kontrak testnet menjalankan 3 siklus, sisa resource >=30%.
+3. Property test konservasi >=1000 kasus valid + kasus negatif.
+4. Residual settle terbukti.
+5. Kontrak memilih bid 450 mengalahkan 220 di testnet.
+
+ARSITEKTUR WAJIB
+- Satu kontrak Rust Soroban, satu instance per clearing round, maks 8 member, 15 obligation (edge berarah unik), maks 3 cycle, tiap cycle 3-5 simpul unik, delta > 0.
+- ABI: __constructor(registrar), register_book(book)->hash, grant(index, expected_book, cap), revoke(index, expected_book), offer(solver, expected_book, cycles)->score, apply_cycle(expected_book, expected_bid)->Receipt, expire(), snapshot(), phase().
+- Book { members, edges, unit DEMO, grant_end, bid_end, apply_end }; Edge { from, to, amount i128 }; Mandate { cap, used, status }; Cycle { vertices, delta }; Bid { solver, cycles, score, id }.
+- Waktu ledger: now < grant_end < bid_end < apply_end. Bidding mulai saat semua grant. Apply saat bid_end <= now < apply_end dan best ada. Revoke sebelum apply membatalkan seluruh round. Skor sama mempertahankan bid pertama. Hanya bid lebih tinggi menggantikan best. Offer tidak mengubah saldo/kuota. Apply mengevaluasi ulang dari saldo awal, commit residu+used+Consumed+Applied satu kali, replay ditolak.
+- Kernel evaluate dipakai offer dan apply: salinan remaining/used, cek edge ada, saldo cukup, cap cukup, net tiap member sebelum=sesudah, score = gross_before-gross_after = total kenaikan used, checked arithmetic, batas edge/cap 1..10^12.
+- book_hash dari domain KLIRING_V1 + network ID + contract ID + Book lengkap. bid_id domain berbeda + book_hash + solver + rencana.
+- Auth: registrar require_auth register, member require_auth grant/revoke, solver require_auth offer. Tidak ada admin paksa, tidak ada token call, tidak ada transfer pokok.
+- Error domain lengkap sesuai blueprint. Events ringkas: BookRegistered, Granted, Revoked, BestChanged, Applied, Expired.
+- Versi: soroban-sdk =30.0.0 (dev testutils versi sama), Rust stable >=1.91 target wasm32v1-none, Stellar CLI 30.0.1/30.1.0 verifikasi rilis terbaru, Node 22.12+ ESM, @stellar/stellar-sdk 17.4.0 verifikasi npm. Pin versi persis yang kamu verifikasi, sebutkan sumber verifikasinya.
+
+FIXTURE (oracle uji, solver produksi tidak boleh membaca expected)
+Member A-H indeks 0-7. Cap: 90,70,60,70,60,30,20,50.
+Edges from->to amount: 0->4 40; 4->3 40; 3->2 40; 2->1 40; 1->0 40; 0->5 30; 5->3 45; 3->1 40; 1->7 40; 7->0 35; 0->2 20; 2->7 20; 7->4 20; 4->6 20; 6->0 30. Bruto 500, neto [15,0,0,5,0,-15,-10,5], 16 siklus sederhana 3-5.
+Greedy plan: [0,4,3,1]x40 + [0,2,7]x20 = 220, bruto akhir 280.
+Lookahead plan: [0,2,7,4,6]x20 + [0,4,3,2,1]x40 + [0,5,3,1,7]x30 = 450, bruto akhir 50, residu edge [0,0,0,0,0,0,15,10,10,5,0,0,0,0,10], semua cap habis.
+
+YANG HARUS KAMU TULIS (semua file, lengkap, bukan potongan)
+1. contracts/kliring: Cargo.toml, src/lib.rs, types.rs, kernel.rs, test.rs, properties.rs (generator deterministik seed 20261221, >=1000 valid + >=1000 negatif, pembanding independen), meter.rs.
+2. solver/cycles.mjs + strategies.mjs: DFS siklus 3-5 kanonis, greedy (delta terbesar, panjang terpendek, indeks terkecil) vs lookahead 3 langkah (semua urutan maks 3 siklus delta maksimum, tie-break leksikografis, batas 10000 prefiks/1jt evaluasi, catat truncated, greedy sebagai incumbent). BigInt, tanpa library graf, tanpa membaca expected.
+3. solver/solver.test.mjs: fixture menghasilkan 16 siklus, 220 dan 450.
+4. tools/rpc.mjs, gate.mjs, audit.mjs, serve.mjs: deploy testnet Friendbot, 8 member + 2 solver keypair sekali pakai di memori, register, 8 grant, offer 220 lalu 450, tunggu bid_end, simulate+apply satu transaksi, poll SUCCESS, replay ditolak, simpan evidence JSON (manifest, transactions, before/after, bids, resources, audit) tanpa secret. Audit hitung ulang neto dari edge mentah.
+5. web/index.html + app.mjs + style.css: demo 60 detik mobile portrait, grafik 8 node, dua kartu bid 220 vs 450, tabel residu, neto 8/8 nol selisih, label REPLAY/LIVE jujur.
+6. Root: Cargo.toml workspace overflow-checks, rust-toolchain.toml, package.json scripts (gate/live/audit/test/demo), .gitignore, .env.example, LICENSE MIT, README Inggris lengkap (masalah, pengguna, cara run persis, versi, batas klaim, keterbatasan), docs/protocol.md, docs/demo.md, docs/gate.md, .github/workflows/ci.yml + gate.yml.
+7. Instruksi build/test/deploy persis berurutan, dan daftar risiko yang belum terverifikasi.
+
+FORMAT KIRIM
+Satu file zip unduhan berisi seluruh repo, atau file per file yang bisa diunduh dengan path lengkap. Jangan hanya potongan kode di chat. Sebutkan versi paket yang sudah kamu verifikasi dan yang belum. Jangan mengarang hasil testnet, tx hash, atau resource; itu Muse yang jalankan.
