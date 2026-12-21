@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101318" />
+    <title>KLIRING · Rival solvers on Stellar</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="word">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M1 3h9v12L22 3h12L19 18l15 15H22L10 21v12H1z" />
+            <path d="m24 18 6-6 6 6-6 6z" /></svg
+          >KLIRING
+        </div>
+        <div class="modes" aria-label="Evidence source">
+          <button id="replay" aria-pressed="true">Replay</button
+          ><button id="live" aria-pressed="false">Live</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="status" role="status">Loading the synthetic book…</p>
+      <section class="intro">
+        <h1>Don't trust the solver.<br /><span>Verify the reduction.</span></h1>
+        <p>Eight businesses. Two rival solvers.<br />One atomic clearing round on Soroban.</p>
+      </section>
+      <div id="desk" hidden>
+        <div class="grid">
+          <section class="plot panel">
+            <div class="row">
+              <div class="tiny"><i></i><span id="source">REPLAY</span> / DEMO</div>
+              <span class="tag" id="phase">8/8 mandates</span>
+            </div>
+            <svg
+              viewBox="-193 -170 386 340"
+              id="graph"
+              role="img"
+              aria-label="Directed obligations between eight synthetic businesses"
+            ></svg>
+            <div class="row below">
+              <span id="caption"></span><button class="simple" id="all">Show full book</button>
+            </div>
+          </section>
+          <section class="compare">
+            <div class="row">
+              <h2>Solver bids</h2>
+              <span class="tiny">GROSS REDUCTION</span>
+            </div>
+            <div class="bids">
+              <button class="bid" id="greedy" aria-pressed="false">
+                <span class="row">Greedy <b>01</b></span
+                ><strong></strong><small></small>
+              </button>
+              <button class="bid" id="look" aria-pressed="true">
+                <span class="row">Lookahead <b>Best</b></span
+                ><strong></strong><small></small>
+              </button>
+            </div>
+            <div id="cycles" aria-label="Inspect individual cycles"></div>
+            <div class="totals">
+              <div><small>Gross before</small><strong id="before"></strong></div>
+              <span>→</span>
+              <div><small id="afterLabel">Proposed</small><strong id="after"></strong></div>
+              <div><small>Principal moved</small><strong>0</strong></div>
+            </div>
+            <button class="clear" id="clear">Verify &amp; clear <span>→</span></button>
+            <p id="note"></p>
+          </section>
+        </div>
+        <section id="proof" class="panel" tabindex="-1" hidden>
+          <div class="row">
+            <h2>Conservation audit</h2>
+            <span class="tag" id="verified"></span>
+          </div>
+          <p id="outcome"></p>
+          <div id="net"></div>
+          <details open>
+            <summary>Residual obligations <span id="resCount"></span></summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>From → To</th>
+                  <th>Before</th>
+                  <th>Cleared</th>
+                  <th>Left</th>
+                </tr>
+              </thead>
+              <tbody id="residue"></tbody>
+            </table>
+            <button id="rows" class="simple">Show all 15 edges</button>
+          </details>
+          <details>
+            <summary>Settlement witness <span>Offline</span></summary>
+            <p>
+              Start each net debtor with its deficit. Pay the residual rows in this order. This is a
+              feasibility check using synthetic balances. No payment is sent.
+            </p>
+            <ol id="payments"></ol>
+          </details>
+          <details>
+            <summary>Evidence <span id="evidenceType"></span></summary>
+            <p id="evidence"></p>
+            <a id="explorer" rel="noreferrer" target="_blank" hidden>View apply transaction ↗</a>
+          </details>
+        </section>
+        <footer>KLIRING / STELLAR TESTNET DEMO <span>Synthetic obligations only</span></footer>
+      </div>
+    </main>
+  </body>
+</html>
