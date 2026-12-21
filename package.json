@@ -1,0 +1,23 @@
+{
+  "name": "kliring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "scripts": {
+    "test": "node --test solver/*.test.mjs tools/*.test.mjs",
+    "test:rust": "cargo test --workspace --locked",
+    "build": "stellar contract build && cd tools/hello && stellar contract build",
+    "meter": "cargo test --locked -p kliring meter::wasm -- --ignored --nocapture",
+    "demo": "node tools/serve.mjs",
+    "gate": "node tools/gate.mjs",
+    "live": "node tools/gate.mjs --live",
+    "audit": "node tools/audit.mjs"
+  }
+}
