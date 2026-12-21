@@ -1,0 +1,43 @@
+name: Testnet proof gate
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: I reviewed the current Full Orbit rules on DoraHacks
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: kliring-testnet
+  cancel-in-progress: false
+jobs:
+  testnet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: bash tools/setup.sh
+      - run: npm ci --ignore-scripts
+      - name: Build, test, fund ephemeral keys, deploy and run
+        env:
+          RULES_REVIEWED: ${{ inputs.reviewed && 'yes' || 'no' }}
+        run: npm run live
+      - name: Audit archive
+        if: ${{ always() && hashFiles('evidence/live/receipt.json') != '' }}
+        run: npm run audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 21
+          name: kliring-proof-${{ github.run_id }}
+          path: |
+            evidence/local/
+            evidence/live/
+            target/wasm32v1-none/release/kliring.wasm
+            tools/hello/target/wasm32v1-none/release/hello_smoke.wasm

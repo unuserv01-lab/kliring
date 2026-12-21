@@ -1,0 +1,25 @@
+name: Local verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: bash tools/setup.sh
+      - run: npm ci --ignore-scripts
+      - run: cargo fmt --all -- --check
+      - run: npm run gate
+      - run: npm run audit -- --local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-wasm-and-tests
+          path: |
+            evidence/local/
+            target/wasm32v1-none/release/kliring.wasm
